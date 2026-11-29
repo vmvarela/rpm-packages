@@ -4,26 +4,26 @@
   "architectures": {
     "x86_64": [
       {
+        "version": "0.4.2",
+        "sha256": "bf782873e59c191003220713ebfaa8f425b5c83db73edcb2ea04b3caf988602e",
+        "file": "ztd-0.4.2-1.x86_64.rpm"
+      },
+      {
         "version": "0.4.1",
         "sha256": "16de36546e5babefbebb47b71f91b931b2ed248d10053e960794281a6760481b",
         "file": "ztd-0.4.1-1.x86_64.rpm"
-      },
-      {
-        "version": "0.4.0",
-        "sha256": "ff98201cdcaa25a873b5cd73faea1dab1b94aadbe4817eb8ad904b01376f079a",
-        "file": "ztd-0.4.0-1.x86_64.rpm"
       }
     ],
     "aarch64": [
       {
+        "version": "0.4.2",
+        "sha256": "89acec2ae3c100a51b01bcefa4805281824a9e965a07cf2cecf26ed5ce1c2ea3",
+        "file": "ztd-0.4.2-1.aarch64.rpm"
+      },
+      {
         "version": "0.4.1",
         "sha256": "8bf0fce124cf5668cc846a94998f2c3e8525e07f84d8930a919daa98f824781d",
         "file": "ztd-0.4.1-1.aarch64.rpm"
-      },
-      {
-        "version": "0.4.0",
-        "sha256": "45fac064827f270a0131c7afa0cb27b41a69420e0ba7582ae82c5ecaa47ccc3f",
-        "file": "ztd-0.4.0-1.aarch64.rpm"
       }
     ]
   }

@@ -1,0 +1,55 @@
+name: Verify RPM installation
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Published sql-pipe version to install
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - .github/workflows/update.yml
+      - .github/workflows/verify-rpm-install.yml
+
+permissions: {}
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    container: fedora:44
+    timeout-minutes: 5
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Install sql-pipe from the public RPM repository
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          repo=/etc/yum.repos.d/vmvarela.repo
+          curl -fsSL https://vmvarela.github.io/rpm-packages/vmvarela.repo -o "$repo"
+          grep -Fxq 'gpgcheck=1' "$repo"
+          grep -Fxq 'repo_gpgcheck=1' "$repo"
+          grep -Fxq 'skip_if_unavailable=0' "$repo"
+
+          wanted="$VERSION"
+          for attempt in 1 2 3; do
+            if versions="$(dnf -y --refresh --repo=vmvarela repoquery --available --queryformat '%{version}\n' sql-pipe)"; then
+              version="$wanted"
+              if [[ -z "$version" ]]; then version="$(sort -V <<<"$versions" | tail -n 1)"; fi
+              if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && grep -Fxq -- "$version" <<<"$versions"; then break; fi
+            fi
+            if [[ "$attempt" == 3 ]]; then
+              echo "::error::The public RPM index did not offer sql-pipe ${wanted:-latest}"
+              exit 1
+            fi
+            sleep 10
+          done
+
+          dnf -y --repo=vmvarela install "sql-pipe-${version}-1.x86_64"
+          test "$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' sql-pipe)" = "$version-1.x86_64"
+          actual="$(sql-pipe --version 2>&1)"
+          printf '%s\n' "$actual"
+          test "$actual" = "sql-pipe $version"
+          test "$(printf 'name\nAda\n' | sql-pipe 'SELECT name FROM t')" = Ada

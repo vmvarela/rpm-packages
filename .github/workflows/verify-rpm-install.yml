@@ -35,7 +35,7 @@ jobs:
 
           wanted="$VERSION"
           for attempt in 1 2 3; do
-            if versions="$(dnf -y --refresh --repo=vmvarela repoquery --available --queryformat '%{version}' sql-pipe)"; then
+            if versions="$(dnf -y --refresh --repo=vmvarela repoquery --available --queryformat '%{version}\n' sql-pipe)"; then
               version="$wanted"
               if [[ -z "$version" ]]; then version="$(sort -V <<<"$versions" | tail -n 1)"; fi
               if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && grep -Fxq -- "$version" <<<"$versions"; then break; fi

@@ -1,0 +1,31 @@
+name: Fedora RPM smoke test
+on:
+  push:
+    branches: [test/fedora-rpm-0281]
+    paths: [.github/workflows/test-fedora-rpm.yml]
+
+permissions: {}
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    container: fedora:44
+    timeout-minutes: 5
+    env:
+      VERSION: 0.28.1
+    steps:
+      - name: Install sql-pipe from the public RPM repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=/etc/yum.repos.d/vmvarela.repo
+          curl -fsSL https://vmvarela.github.io/rpm-packages/vmvarela.repo -o "$repo"
+          grep -Fxq 'gpgcheck=1' "$repo"
+          grep -Fxq 'repo_gpgcheck=1' "$repo"
+          grep -Fxq 'skip_if_unavailable=0' "$repo"
+          dnf -y --refresh --repo=vmvarela install "sql-pipe-${VERSION}-1.x86_64"
+          test "$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' sql-pipe)" = "$VERSION-1.x86_64"
+          actual="$(sql-pipe --version 2>&1)"
+          printf '%s\n' "$actual"
+          test "$actual" = "sql-pipe $VERSION"
+          test "$(printf 'name\nAda\n' | sql-pipe 'SELECT name FROM t')" = Ada

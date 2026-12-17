@@ -36,9 +36,9 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    name: Build and deploy RPM repository
     outputs:
-      sql-pipe-version: ${{ steps.publish.outputs.deploy == 'true' && steps.vars.outputs.target == 'sql-pipe' && steps.vars.outputs.version || '' }}
+      packages: ${{ steps.publish.outputs.packages }}
+    name: Build and deploy RPM repository
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -147,6 +147,7 @@ jobs:
 
           state=state
           dir=""
+          installs=()
           for pkg in "${packages[@]}"; do
             if [ "${GITHUB_EVENT_NAME:-}" = "schedule" ]; then
               repo="$(jq -r '.repo' "package-distribution/catalog/${pkg}.json")"
@@ -170,6 +171,8 @@ jobs:
             if [ -f "${out}/.complete" ]; then
               dir="${out}"
               state="${out}.state"
+              package="$(jq -er '.channels.rpm.package' "package-distribution/catalog/${pkg}.json")"
+              installs+=("${package}@${version}")
             else
               echo "No change for ${pkg} ${version}; nothing to publish."
             fi
@@ -180,6 +183,8 @@ jobs:
           if [ -n "${dir}" ]; then
             echo "dir=${dir}" >> "$GITHUB_OUTPUT"
             echo "deploy=true" >> "$GITHUB_OUTPUT"
+            matrix="$(jq -cn '$ARGS.positional | map(split("@") | {package: .[0], version: .[1]})' --args "${installs[@]}")"
+            echo "packages=${matrix}" >> "$GITHUB_OUTPUT"
           else
             echo "No package changed; nothing to deploy."
             echo "dir=" >> "$GITHUB_OUTPUT"
@@ -240,10 +245,11 @@ jobs:
           git push origin HEAD:main
 
   verify-install:
-    name: Verify published sql-pipe RPM
+    name: Verify published RPM packages
     needs: build-and-deploy
-    if: needs.build-and-deploy.outputs.sql-pipe-version != ''
-    permissions: {}
+    if: needs.build-and-deploy.outputs.packages != ''
+    permissions:
+      contents: read
     uses: ./.github/workflows/verify-rpm-install.yml
     with:
-      version: ${{ needs.build-and-deploy.outputs.sql-pipe-version }}
+      packages: ${{ needs.build-and-deploy.outputs.packages }}

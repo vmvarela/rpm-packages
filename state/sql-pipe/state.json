@@ -4,26 +4,26 @@
   "architectures": {
     "x86_64": [
       {
+        "version": "0.31.0",
+        "sha256": "597c142b5be5ffcd894f52f7c7780b8bd788f1927ec97ed8ed2bb4cdc1de04ac",
+        "file": "sql-pipe-0.31.0-1.x86_64.rpm"
+      },
+      {
         "version": "0.30.0",
         "sha256": "b6979d2a1055659b6cebc2ca1a06b825be014da58477a2b5dc224c6d07b5cf9c",
         "file": "sql-pipe-0.30.0-1.x86_64.rpm"
-      },
-      {
-        "version": "0.29.0",
-        "sha256": "14b71805b3980dbc6e05581deabf9b9919c861172681a5ddf052afa36d2f0d3b",
-        "file": "sql-pipe-0.29.0-1.x86_64.rpm"
       }
     ],
     "aarch64": [
       {
+        "version": "0.31.0",
+        "sha256": "3b3461af3414273b108aeba49efd0f3a4caf7f1de75cc8bdc5566bf9da481ad6",
+        "file": "sql-pipe-0.31.0-1.aarch64.rpm"
+      },
+      {
         "version": "0.30.0",
         "sha256": "d4a76f85cebbdd10fe8f4c70e1951ce4fdbcb1067ec9aa9ba27cc4900af19af5",
         "file": "sql-pipe-0.30.0-1.aarch64.rpm"
-      },
-      {
-        "version": "0.29.0",
-        "sha256": "5ebb51258f148afbdc7a68ec77946d2928aec13f9f1e88f756b7eab8c07e8de0",
-        "file": "sql-pipe-0.29.0-1.aarch64.rpm"
       }
     ]
   }
